@@ -52,6 +52,21 @@ jobs:
             pod install
           fi
 
+      - name: Remover BOM do projeto Xcode
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+
+          project = Path("ios/Runner.xcodeproj/project.pbxproj")
+          content = project.read_bytes()
+
+          if content.startswith(b"\\xef\\xbb\\xbf"):
+              project.write_bytes(content[3:])
+              print("BOM UTF-8 removido de project.pbxproj.")
+          else:
+              print(" project.pbxproj já está sem BOM.")
+          PY
+
       - name: Preparar chaveiro Apple
         run: keychain initialize
 
