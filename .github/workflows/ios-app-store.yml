@@ -66,8 +66,23 @@ jobs:
       - name: Instalar certificados
         run: keychain add-certificates
 
+      - name: Diagnosticar assinatura Apple
+        run: |
+          echo "Identidades de assinatura disponíveis:"
+          security find-identity -v -p codesigning
+          echo "Perfis de provisionamento baixados:"
+          find "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles" \
+            -maxdepth 1 \( -name "*.mobileprovision" -o -name "*.provisionprofile" \) \
+            -print 2>/dev/null || true
+
       - name: Configurar assinatura Xcode
-        run: xcode-project use-profiles --project ios/Runner.xcodeproj
+        run: |
+          xcode-project use-profiles \
+            --project ios/Runner.xcodeproj \
+            --profile "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles/*.mobileprovision" \
+            --archive-method app-store \
+            --code-signing-setup-verbose-logging \
+            --verbose
 
       - name: Conferir configuração iOS
         run: |
@@ -79,7 +94,10 @@ jobs:
           echo "Certificados instalados:"
           security find-identity -v -p codesigning
           echo "Provisioning Profiles:"
-          ls -la "$HOME/Library/MobileDevice/Provisioning Profiles/" || true
+          find "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles" \
+            "$HOME/Library/MobileDevice/Provisioning Profiles" \
+            -maxdepth 1 \( -name "*.mobileprovision" -o -name "*.provisionprofile" \) \
+            -print 2>/dev/null || true
 
       - name: Gerar IPA assinado
         run: |
