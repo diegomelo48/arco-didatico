@@ -59,12 +59,17 @@ jobs:
 
           project = Path("ios/Runner.xcodeproj/project.pbxproj")
           content = project.read_bytes()
+          bom = bytes.fromhex("efbbbf")
 
-          if content.startswith(b"\\xef\\xbb\\xbf"):
-              project.write_bytes(content[3:])
+          if content.startswith(bom):
+              project.write_bytes(content[len(bom):])
               print("BOM UTF-8 removido de project.pbxproj.")
           else:
-              print(" project.pbxproj já está sem BOM.")
+              print("project.pbxproj já está sem BOM.")
+
+          updated = project.read_bytes()
+          print("Primeiros bytes:", updated[:16].hex())
+          assert not updated.startswith(bom), "O BOM ainda está presente!"
           PY
 
       - name: Preparar chaveiro Apple
