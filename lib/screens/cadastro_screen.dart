@@ -6,6 +6,9 @@ import 'package:provider/provider.dart';
 
 import '../services/auth_service.dart';
 import '../services/session.dart';
+import '../utils/app_assets.dart';
+import '../utils/foto_utils.dart';
+import '../widgets/app_icon.dart';
 import 'login_screen.dart';
 import 'menu_principal_screen.dart';
 
@@ -31,7 +34,12 @@ class _CadastroScreenState extends State<CadastroScreen> {
 
   Future<void> _selecionarImagem() async {
     final picker = ImagePicker();
-    final imagem = await picker.pickImage(source: ImageSource.gallery, imageQuality: 80);
+    final imagem = await picker.pickImage(
+      source: ImageSource.gallery,
+      maxWidth: fotoMaxLado.toDouble(),
+      maxHeight: fotoMaxLado.toDouble(),
+      imageQuality: fotoQualidade,
+    );
     if (imagem != null) {
       setState(() => _foto = File(imagem.path));
     }
@@ -41,10 +49,9 @@ class _CadastroScreenState extends State<CadastroScreen> {
     if (_nomeController.text.isEmpty ||
         _instFormController.text.isEmpty ||
         _emailController.text.isEmpty ||
-        _senhaController.text.isEmpty ||
-        _foto == null) {
+        _senhaController.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Preencha todos os campos e selecione uma foto!')),
+        const SnackBar(content: Text('Preencha todos os campos!')),
       );
       return;
     }
@@ -60,7 +67,7 @@ class _CadastroScreenState extends State<CadastroScreen> {
           formacao: _instFormController.text,
           email: _emailController.text.trim(),
           senha: _senhaController.text,
-          foto: _foto!,
+          foto: _foto,
         );
       } else {
         await _authService.cadastrarDiscente(
@@ -69,7 +76,7 @@ class _CadastroScreenState extends State<CadastroScreen> {
           instituicao: _instFormController.text,
           email: _emailController.text.trim(),
           senha: _senhaController.text,
-          foto: _foto!,
+          foto: _foto,
         );
       }
       if (!mounted) return;
@@ -109,14 +116,34 @@ class _CadastroScreenState extends State<CadastroScreen> {
               Center(
                 child: GestureDetector(
                   onTap: _selecionarImagem,
-                  child: CircleAvatar(
-                    radius: 50,
-                    backgroundImage: _foto != null ? FileImage(_foto!) : null,
-                    child: _foto == null ? const Icon(Icons.add_a_photo, size: 32) : null,
+                  child: Stack(
+                    children: [
+                      CircleAvatar(
+                        radius: 50,
+                        backgroundImage: _foto != null
+                            ? FileImage(_foto!) as ImageProvider
+                            : const AssetImage(AppAssets.defAvatar),
+                      ),
+                      Positioned(
+                        right: 0,
+                        bottom: 0,
+                        child: CircleAvatar(
+                          radius: 16,
+                          backgroundColor: Theme.of(context).colorScheme.primary,
+                          child: const Icon(Icons.add_a_photo, size: 16, color: Colors.white),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 8),
+              const Text(
+                'Foto (opcional)',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: Colors.grey),
+              ),
+              const SizedBox(height: 16),
               SegmentedButton<_Perfil>(
                 segments: const [
                   ButtonSegment(value: _Perfil.discente, label: Text('Discente')),
@@ -128,7 +155,14 @@ class _CadastroScreenState extends State<CadastroScreen> {
               const SizedBox(height: 16),
               TextField(
                 controller: _nomeController,
-                decoration: const InputDecoration(labelText: 'Nome completo', border: OutlineInputBorder()),
+                decoration: const InputDecoration(
+                  labelText: 'Nome completo',
+                  border: OutlineInputBorder(),
+                  prefixIcon: Padding(
+                    padding: EdgeInsets.all(12),
+                    child: AppIcon(AppAssets.icUsuario, fallback: Icons.person, size: 24),
+                  ),
+                ),
               ),
               const SizedBox(height: 16),
               TextField(
@@ -136,19 +170,37 @@ class _CadastroScreenState extends State<CadastroScreen> {
                 decoration: InputDecoration(
                   labelText: _perfil == _Perfil.discente ? 'Instituição' : 'Formação',
                   border: const OutlineInputBorder(),
+                  prefixIcon: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: const AppIcon(AppAssets.icFaculdade, fallback: Icons.account_balance, size: 24),
+                  ),
                 ),
               ),
               const SizedBox(height: 16),
               TextField(
                 controller: _emailController,
                 keyboardType: TextInputType.emailAddress,
-                decoration: const InputDecoration(labelText: 'Email', border: OutlineInputBorder()),
+                decoration: const InputDecoration(
+                  labelText: 'Email',
+                  border: OutlineInputBorder(),
+                  prefixIcon: Padding(
+                    padding: EdgeInsets.all(12),
+                    child: AppIcon(AppAssets.icEmail, fallback: Icons.email, size: 24),
+                  ),
+                ),
               ),
               const SizedBox(height: 16),
               TextField(
                 controller: _senhaController,
                 obscureText: true,
-                decoration: const InputDecoration(labelText: 'Senha', border: OutlineInputBorder()),
+                decoration: const InputDecoration(
+                  labelText: 'Senha',
+                  border: OutlineInputBorder(),
+                  prefixIcon: Padding(
+                    padding: EdgeInsets.all(12),
+                    child: AppIcon(AppAssets.icSenha, fallback: Icons.key, size: 24),
+                  ),
+                ),
               ),
               const SizedBox(height: 24),
               FilledButton(

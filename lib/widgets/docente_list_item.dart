@@ -1,6 +1,6 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
+import '../utils/foto_utils.dart';
 import '../models/docente.dart';
 
 class DocenteListItem extends StatelessWidget {
@@ -13,8 +13,7 @@ class DocenteListItem extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListTile(
       leading: CircleAvatar(
-        backgroundImage: docente.foto.isNotEmpty ? CachedNetworkImageProvider(docente.foto) : null,
-        child: docente.foto.isEmpty ? const Icon(Icons.person) : null,
+        backgroundImage: fotoProvider(docente.foto),
       ),
       title: Text(docente.nome),
       subtitle: Text('${docente.formacao}\n${docente.email}'),

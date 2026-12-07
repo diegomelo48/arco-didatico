@@ -1,13 +1,16 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../services/auth_service.dart';
 import '../services/session.dart';
+import '../utils/app_assets.dart';
+import '../utils/foto_utils.dart';
+import '../widgets/app_icon.dart';
 import 'arco_screen_lista.dart';
 import 'login_screen.dart';
 import 'novo_arco_screen.dart';
+import 'perfil_screen.dart';
 import 'sobre_screen.dart';
 import 'solicitacoes_screen.dart';
 
@@ -31,8 +34,15 @@ class MenuPrincipalScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('ARCO'),
+        title: const Text('Arco Didático'),
         actions: [
+          IconButton(
+            tooltip: 'Meu perfil',
+            icon: const Icon(Icons.account_circle_outlined),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const PerfilScreen()),
+            ),
+          ),
           IconButton(
             icon: const Icon(Icons.info_outline),
             onPressed: () => Navigator.of(context).push(
@@ -50,15 +60,18 @@ class MenuPrincipalScreen extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           children: [
             Card(
-              child: Padding(
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const PerfilScreen()),
+                ),
+                child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Row(
                   children: [
                     CircleAvatar(
                       radius: 32,
-                      backgroundImage:
-                          (session.foto ?? '').isNotEmpty ? CachedNetworkImageProvider(session.foto!) : null,
-                      child: (session.foto ?? '').isEmpty ? const Icon(Icons.person, size: 32) : null,
+                      backgroundImage: fotoProvider(session.foto),
                     ),
                     const SizedBox(width: 16),
                     Expanded(
@@ -74,10 +87,13 @@ class MenuPrincipalScreen extends StatelessWidget {
                   ],
                 ),
               ),
+              ),
             ),
             const SizedBox(height: 16),
             _MenuCard(
-              icon: docente ? Icons.mail : Icons.add_box,
+              icon: docente
+                  ? const AppIcon(AppAssets.icEmail, fallback: Icons.mail, size: 36)
+                  : const AppIcon(AppAssets.icNew, fallback: Icons.add_box, size: 36),
               titulo: docente ? 'Solicitações' : 'Novo Arco',
               onTap: () {
                 if (docente) {
@@ -92,7 +108,7 @@ class MenuPrincipalScreen extends StatelessWidget {
               },
             ),
             _MenuCard(
-              icon: Icons.folder_special,
+              icon: const AppIcon(AppAssets.icMeusArcos, fallback: Icons.folder_special, size: 36),
               titulo: 'Meus Arcos',
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute(
@@ -101,7 +117,7 @@ class MenuPrincipalScreen extends StatelessWidget {
               ),
             ),
             _MenuCard(
-              icon: Icons.share,
+              icon: const AppIcon(AppAssets.icCompartilhados, fallback: Icons.share, size: 36),
               titulo: 'Arcos Compartilhados',
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute(
@@ -110,7 +126,7 @@ class MenuPrincipalScreen extends StatelessWidget {
               ),
             ),
             _MenuCard(
-              icon: Icons.rate_review,
+              icon: const AppIcon(AppAssets.icAvaliacao, fallback: Icons.rate_review, size: 36),
               titulo: 'Avaliação do App',
               onTap: () => launchUrl(Uri.parse('https://forms.gle/bx9SP2im4zkb5rVq9')),
             ),
@@ -122,7 +138,7 @@ class MenuPrincipalScreen extends StatelessWidget {
 }
 
 class _MenuCard extends StatelessWidget {
-  final IconData icon;
+  final Widget icon;
   final String titulo;
   final VoidCallback onTap;
 
@@ -133,7 +149,7 @@ class _MenuCard extends StatelessWidget {
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: ListTile(
-        leading: Icon(icon, size: 32),
+        leading: icon,
         title: Text(titulo, style: const TextStyle(fontSize: 16)),
         trailing: const Icon(Icons.chevron_right),
         onTap: onTap,

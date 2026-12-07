@@ -3,7 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import 'session.dart';
-import 'storage_service.dart';
+import '../utils/foto_utils.dart';
 
 class AuthException implements Exception {
   final String mensagem;
@@ -15,7 +15,6 @@ class AuthException implements Exception {
 class AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final FirebaseFirestore _db = FirebaseFirestore.instance;
-  final StorageService _storage = StorageService();
 
   Stream<User?> get authStateChanges => _auth.authStateChanges();
   User? get currentUser => _auth.currentUser;
@@ -65,7 +64,7 @@ class AuthService {
     required String formacao,
     required String email,
     required String senha,
-    required File foto,
+    File? foto,
   }) async {
     await _cadastrar(
       session: session,
@@ -85,7 +84,7 @@ class AuthService {
     required String instituicao,
     required String email,
     required String senha,
-    required File foto,
+    File? foto,
   }) async {
     await _cadastrar(
       session: session,
@@ -105,7 +104,7 @@ class AuthService {
     required String formacaoOuInstituicao,
     required String email,
     required String senha,
-    required File foto,
+    File? foto,
   }) async {
     if ([nome, formacaoOuInstituicao, email, senha].any((s) => s.isEmpty)) {
       throw AuthException('Preencha todos os campos!');
@@ -120,7 +119,7 @@ class AuthService {
 
     final uid = cred.user!.uid;
 
-    final fotoUrl = await _storage.uploadFotoPerfil(uid, foto);
+    final fotoUrl = foto != null ? await fotoParaBase64(foto) : '';
 
     final dados = {
       'nome': nome,
@@ -152,6 +151,96 @@ class AuthService {
     }
   }
 
+  /// Atualiza nome, instituição/formação e (opcionalmente) a foto do usuário
+  /// logado. Se [novaFoto] for informada ela substitui a atual; se
+  /// [removerFoto] for true a foto é apagada. O email não é alterado aqui.
+  Future<void> atualizarPerfil({
+    required Session session,
+    required String nome,
+    required String formacaoOuInstituicao,
+    File? novaFoto,
+    bool removerFoto = false,
+  }) async {
+    final uid = session.uid;
+    if (uid == null) throw AuthException('Nenhum usuário logado.');
+    if (nome.trim().isEmpty || formacaoOuInstituicao.trim().isEmpty) {
+      throw AuthException('Preencha todos os campos!');
+    }
+
+    final docente = session.isDocente;
+    String fotoFinal = session.foto ?? '';
+    if (novaFoto != null) {
+      fotoFinal = await fotoParaBase64(novaFoto);
+    } else if (removerFoto) {
+      fotoFinal = '';
+    }
+
+    await _db.collection(docente ? 'docentes' : 'discentes').doc(uid).update({
+      'nome': nome.trim(),
+      docente ? 'formacao' : 'instituicao': formacaoOuInstituicao.trim(),
+      'foto': fotoFinal,
+    });
+
+    session.set(
+      uid: uid,
+      tipoLogin: session.tipoLogin!,
+      nome: nome.trim(),
+      email: session.email ?? '',
+      foto: fotoFinal,
+      formacaoOuInstituicao: formacaoOuInstituicao.trim(),
+    );
+  }
+
+  /// Exclui definitivamente a conta do usuário logado: reautentica com a senha,
+  /// apaga foto, vínculos com arcos, documentos de perfil e, por fim, o usuário
+  /// do Firebase Auth.
+  Future<void> excluirConta(Session session, String senha) async {
+    final user = _auth.currentUser;
+    if (user == null || user.email == null) {
+      throw AuthException('Nenhum usuário logado.');
+    }
+    if (senha.isEmpty) {
+      throw AuthException('Informe sua senha para confirmar.');
+    }
+
+    // 1) Reautentica (o Firebase exige login recente para excluir a conta)
+    try {
+      await user.reauthenticateWithCredential(
+        EmailAuthProvider.credential(email: user.email!, password: senha),
+      );
+    } on FirebaseAuthException catch (e) {
+      throw AuthException(_mensagemErro(e));
+    }
+
+    final uid = user.uid;
+    final tipo = session.tipoLogin ?? 'discente';
+
+    // 2) Remove o discente dos arcos em que participa
+    if (tipo == 'discente') {
+      final arcos = await _db.collection('arcos').where('discentesIds', arrayContains: uid).get();
+      for (final doc in arcos.docs) {
+        await doc.reference.update({'discentesIds': FieldValue.arrayRemove([uid])});
+      }
+    }
+
+    // 3) Solicitações pendentes endereçadas ao docente
+    if (tipo == 'docente') {
+      final solicitacoes =
+          await _db.collection('solicitacoes').where('docenteId', isEqualTo: uid).get();
+      for (final doc in solicitacoes.docs) {
+        await doc.reference.delete();
+      }
+    }
+
+    // 4) Documentos do usuário (a foto fica dentro do próprio documento)
+    await _db.collection(tipo == 'docente' ? 'docentes' : 'discentes').doc(uid).delete();
+    await _db.collection('usuarios').doc(uid).delete();
+
+    // 5) Por fim, o usuário do Auth
+    await user.delete();
+    session.clear();
+  }
+
   /// Equivale a ControllerLogin.logout().
   Future<void> logout(Session session) async {
     await _auth.signOut();
@@ -167,6 +256,8 @@ class AuthService {
         return 'Email ou senha incorretos.';
       case 'email-already-in-use':
         return 'Já existe um cadastro com este email. Faça login!';
+      case 'requires-recent-login':
+        return 'Faça login novamente para concluir esta ação.';
       case 'weak-password':
         return 'Senha muito fraca (mínimo 6 caracteres).';
       case 'invalid-email':

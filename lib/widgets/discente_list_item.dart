@@ -1,6 +1,6 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
+import '../utils/foto_utils.dart';
 import '../models/discente.dart';
 
 class DiscenteListItem extends StatelessWidget {
@@ -15,8 +15,7 @@ class DiscenteListItem extends StatelessWidget {
       value: discente.checked,
       onChanged: (v) => onChanged(v ?? false),
       secondary: CircleAvatar(
-        backgroundImage: discente.foto.isNotEmpty ? CachedNetworkImageProvider(discente.foto) : null,
-        child: discente.foto.isEmpty ? const Icon(Icons.person) : null,
+        backgroundImage: fotoProvider(discente.foto),
       ),
       title: Text(discente.nome),
       subtitle: Text('${discente.instituicao}\n${discente.email}'),

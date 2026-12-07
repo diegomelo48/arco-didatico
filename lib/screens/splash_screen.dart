@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
+import '../utils/app_assets.dart';
 import 'login_screen.dart';
 import 'menu_principal_screen.dart';
 
@@ -33,29 +34,22 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.primary,
+      backgroundColor: Colors.white,
       body: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Image.asset(
-              'assets/images/logo.png',
-              height: 96,
-              errorBuilder: (context, error, stackTrace) =>
-                  const Icon(Icons.school, size: 96, color: Colors.white),
-            ),
-            const SizedBox(height: 16),
-            const Text(
-              'ARCO',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 40,
-                fontWeight: FontWeight.bold,
-                letterSpacing: 4,
+              AppAssets.novaLogo,
+              width: 220,
+              errorBuilder: (context, error, stackTrace) => Icon(
+                Icons.school,
+                size: 120,
+                color: Theme.of(context).colorScheme.primary,
               ),
             ),
-            const SizedBox(height: 24),
-            const CircularProgressIndicator(color: Colors.white),
+            const SizedBox(height: 32),
+            CircularProgressIndicator(color: Theme.of(context).colorScheme.primary),
           ],
         ),
       ),

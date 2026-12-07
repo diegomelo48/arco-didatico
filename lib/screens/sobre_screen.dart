@@ -31,7 +31,7 @@ class _SobreScreenState extends State<SobreScreen> {
 
   Future<void> _prepararAsset() async {
     try {
-      final bytes = await DefaultAssetBundle.of(context).load('assets/guia.pdf');
+      final bytes = await DefaultAssetBundle.of(context).load('assets/1-GUIA-O-software-ADP-03-10-2022.pdf');
       final dir = await getTemporaryDirectory();
       final file = File('${dir.path}/guia.pdf');
       await file.writeAsBytes(bytes.buffer.asUint8List());

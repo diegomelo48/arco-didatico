@@ -10,6 +10,14 @@ class StorageService {
     return ref.getDownloadURL();
   }
 
+  Future<void> apagarFotoPerfil(String uid) async {
+    try {
+      await _storage.ref().child('fotos_perfil/$uid.jpg').delete();
+    } catch (_) {
+      // usuário pode não ter foto (campo opcional no cadastro)
+    }
+  }
+
   /// Equivale a ControllerArquivo.up() — upload de PDF de uma etapa.
   Future<String> uploadArquivoEtapa({
     required String arcoId,

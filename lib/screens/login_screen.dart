@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 
 import '../services/auth_service.dart';
 import '../services/session.dart';
+import '../utils/app_assets.dart';
+import '../widgets/app_icon.dart';
 import 'menu_principal_screen.dart';
 import 'pre_cadastro_screen.dart';
 import 'recuperar_senha_screen.dart';
@@ -65,21 +67,35 @@ class _LoginScreenState extends State<LoginScreen> {
             children: [
               const SizedBox(height: 24),
               Image.asset(
-                'assets/images/logo.png',
-                height: 80,
+                AppAssets.novaLogo,
+                height: 120,
                 errorBuilder: (context, error, stackTrace) => const Icon(Icons.school, size: 80),
               ),
               const SizedBox(height: 32),
               TextField(
                 controller: _emailController,
                 keyboardType: TextInputType.emailAddress,
-                decoration: const InputDecoration(labelText: 'Email', border: OutlineInputBorder()),
+                decoration: const InputDecoration(
+                  labelText: 'Email',
+                  border: OutlineInputBorder(),
+                  prefixIcon: Padding(
+                    padding: EdgeInsets.all(12),
+                    child: AppIcon(AppAssets.icEmail, fallback: Icons.email, size: 24),
+                  ),
+                ),
               ),
               const SizedBox(height: 16),
               TextField(
                 controller: _senhaController,
                 obscureText: true,
-                decoration: const InputDecoration(labelText: 'Senha', border: OutlineInputBorder()),
+                decoration: const InputDecoration(
+                  labelText: 'Senha',
+                  border: OutlineInputBorder(),
+                  prefixIcon: Padding(
+                    padding: EdgeInsets.all(12),
+                    child: AppIcon(AppAssets.icSenha, fallback: Icons.key, size: 24),
+                  ),
+                ),
               ),
               const SizedBox(height: 8),
               Align(

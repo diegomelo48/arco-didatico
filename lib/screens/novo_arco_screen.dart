@@ -5,6 +5,8 @@ import '../models/discente.dart';
 import '../models/docente.dart';
 import '../services/firestore_service.dart';
 import '../services/session.dart';
+import '../utils/app_assets.dart';
+import '../widgets/app_icon.dart';
 import '../widgets/discente_list_item.dart';
 import '../widgets/discente_list_item_simples.dart';
 import '../widgets/docente_list_item.dart';
@@ -95,12 +97,19 @@ class _NovoArcoScreenState extends State<NovoArcoScreen> {
           children: [
             TextField(
               controller: _tituloController,
-              decoration: const InputDecoration(labelText: 'Título do Arco', border: OutlineInputBorder()),
+              decoration: const InputDecoration(
+                labelText: 'Título do Arco',
+                border: OutlineInputBorder(),
+                prefixIcon: Padding(
+                  padding: EdgeInsets.all(12),
+                  child: AppIcon(AppAssets.icTitulo, fallback: Icons.edit, size: 24),
+                ),
+              ),
             ),
             const SizedBox(height: 16),
             ListTile(
               tileColor: Theme.of(context).colorScheme.surfaceVariant,
-              leading: const Icon(Icons.person_pin),
+              leading: const AppIcon(AppAssets.icOrientador, fallback: Icons.person_pin, size: 32),
               title: Text(_orientador?.nome ?? 'Selecionar orientador'),
               subtitle: _orientador != null ? Text(_orientador!.email) : null,
               onTap: _selecionarOrientador,
@@ -109,7 +118,13 @@ class _NovoArcoScreenState extends State<NovoArcoScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text('Discentes', style: TextStyle(fontWeight: FontWeight.bold)),
+                const Row(
+                  children: [
+                    AppIcon(AppAssets.icDiscentes, fallback: Icons.groups, size: 28),
+                    SizedBox(width: 8),
+                    Text('Discentes', style: TextStyle(fontWeight: FontWeight.bold)),
+                  ],
+                ),
                 FloatingActionButton.small(
                   onPressed: _selecionarDiscentes,
                   child: const Icon(Icons.add),
