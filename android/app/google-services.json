@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "384678205993",
+    "project_id": "arcodidatico-4d297",
+    "storage_bucket": "arcodidatico-4d297.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:384678205993:android:67a4f50b95dc4e40d95a38",
+        "android_client_info": {
+          "package_name": "dm.developer.edu2.arco"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBzuZrzyaFX8VwMZvwSsrZvutqAwU09P3k"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
