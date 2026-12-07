@@ -18,9 +18,7 @@ migrate_working_dir/
 *.iws
 .idea/
 
-# The .vscode folder contains launch configuration and tasks you configure in
-# VS Code which you may wish to be included in version control, so this line
-# is commented out by default.
+# VS Code
 #.vscode/
 
 # Flutter/Dart/Pub related
@@ -39,23 +37,23 @@ app.*.symbols
 # Obfuscation related
 app.*.map.json
 
-# Android Studio will place build artifacts here
+# Android build artifacts
 /android/app/debug
 /android/app/profile
 /android/app/release
 
-# Widget Preview related
+# Widget Preview
 .widget_preview/
 
-# Arquivos temporários do Flutter e integração nativa
+# Flutter and native integration temporary files
 .flutter-plugins
 ios/Flutter/ephemeral/
 macos/Flutter/ephemeral/
 
-# Backups locais
+# Local backups
 /backup_AppIcon_*/
 
-# Credenciais e certificados Apple
+# Apple credentials and certificates
 *.p8
 *.p12
 *.mobileprovision
@@ -64,12 +62,12 @@ macos/Flutter/ephemeral/
 *.pem
 *.key
 
-# Chaves e credenciais de desenvolvimento
+# Development keys and credentials
 *.jks
 *.keystore
 .env
 .env.*
 !.env.example
 
-# Arquivos de configuração local com segredos
+# Local configuration files containing secrets
 secrets/
