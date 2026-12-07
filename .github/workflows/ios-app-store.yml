@@ -127,15 +127,14 @@ jobs:
           path = Path(".gitignore")
           raw = path.read_bytes()
 
-          # O arquivo de regras é texto simples; remover BOM e substituir
-          # qualquer sequência inválida sem afetar as regras ASCII.
+          # Remove o BOM e substitui apenas bytes inválidos, preservando as regras.
           text = raw.decode("utf-8-sig", errors="replace")
-          text = text.replace("\\ufffd", "")
-          path.write_text(text, encoding="utf-8", newline="\\n")
+          text = text.replace("\ufffd", "")
+          path.write_text(text, encoding="utf-8", newline="\n")
 
           verified = path.read_bytes()
           verified.decode("utf-8", errors="strict")
-          print(" .gitignore validado em UTF-8.")
+          print(".gitignore validado em UTF-8.")
           print("Tamanho:", len(verified), "bytes")
           print("Primeiros bytes:", verified[:24].hex())
           PY
