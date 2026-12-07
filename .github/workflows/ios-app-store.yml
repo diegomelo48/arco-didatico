@@ -130,7 +130,7 @@ jobs:
           # Remove o BOM e substitui apenas bytes inválidos, preservando as regras.
           text = raw.decode("utf-8-sig", errors="replace")
           text = text.replace("\ufffd", "")
-          path.write_text(text, encoding="utf-8", newline="\n")
+          path.write_bytes(text.encode("utf-8"))
 
           verified = path.read_bytes()
           verified.decode("utf-8", errors="strict")
